@@ -24,6 +24,7 @@
 </p>
 
 <p align="center">
+  <a href="docs/wiki/What-You-Can-Do-With-PrintRelay.md"><strong>What Can You Do With It?</strong></a> ·
   <a href="https://quintinadam.github.io/printrelay/"><strong>Guide Hub</strong></a> ·
   <a href="docs/wiki/Home.md"><strong>Wiki</strong></a> ·
   <a href="spec/PROTOCOL.md"><strong>Protocol Spec (v1)</strong></a> ·
@@ -67,6 +68,20 @@
     </td>
   </tr>
 </table>
+
+---
+
+## What Can You Do With PrintRelay?
+
+Web apps aren't built for real-world printing — browsers pop up print dialogs, can't pick paper trays, can't open cash drawers, and can't auto-print when a new order arrives. **PrintRelay fixes that in 3 simple steps:** pair a computer once with a 6-character code, your web app sees its printers and live status, and one line of backend code sends paper out silently (with automatic recovery if Wi-Fi drops or paper runs out).
+
+- **POS &amp; Retail Counters:** Print instant 80mm thermal receipts and pop cash drawers (`Pin 2` / `Pin 5`) on cash sales.
+- **Auto-Print Online Orders:** Restaurants, cafes, florists, and bakeries print incoming orders directly to the kitchen or workroom printer — even with no browser tab open.
+- **Shipping Labels + Multi-Tray PDFs:** Send a 4×6 ZPL label to a Zebra printer *and* a PDF packing slip to **Tray 2** of an office laser printer from one click.
+- **Out-of-Paper &amp; Offline Safety:** Holds queued jobs in local SQLite during outages or paper-outs, retries automatically, and never prints duplicates.
+- **White-Label Printing for SaaS:** Give every customer self-serve printer pairing inside your own product with zero per-station SaaS fees — or test everything in CI with `--mock-printer`.
+
+New here? Read the plain-English walkthrough: **[What You Can Do With PrintRelay](docs/wiki/What-You-Can-Do-With-PrintRelay.md)** (real-world examples, "which piece do I actually need?" guide, and copy-paste recipes).
 
 ---
 
@@ -247,7 +262,7 @@ Full technical design: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** · Secur
 
 ## Documentation &amp; AI Agent Skill
 
-- **[Wiki (`docs/wiki/`)](docs/wiki/Home.md)** — Rails quick start, multi-language guide, Rust embedding, security, printers/peripherals, migration adapter, and troubleshooting.
+- **[Wiki (`docs/wiki/`)](docs/wiki/Home.md)** — plain-English use-case guide, Rails quick start, multi-language guide, Rust embedding, security, printers/peripherals, migration adapter, and troubleshooting.
 - **[Guide Hub (`docs/guide/index.html`)](docs/guide/index.html)** — Static GitHub Pages landing page.
 - **[AI Agent Skill (`skills/printrelay/SKILL.md`)](skills/printrelay/SKILL.md)** — Installable skill for Claude Code, Antigravity, Codex, and Cursor with mock smoke-test &amp; diagnostic scripts.
 - **[Roadmap &amp; Good First Issues](docs/ROADMAP.md)** — Contributor ideas for ZPL previewers, IPP Everywhere, Go/Phoenix/Laravel adapters, Prometheus metrics, and Raspberry Pi appliances.

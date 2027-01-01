@@ -1,6 +1,7 @@
 ### PrintRelay Wiki
 
 - [Home](Home)
+- [What You Can Do With It](What-You-Can-Do-With-PrintRelay)
 - [Quick Start: Rails](Quick-Start-Rails)
 - [Node, Python & Other Stacks](Using-from-Node-Python-and-Other-Stacks)
 - [Embedding the Rust Crates](Embedding-the-Rust-Crates)

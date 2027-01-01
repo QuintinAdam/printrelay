@@ -4,6 +4,7 @@ Welcome to the **PrintRelay** documentation wiki — your guide to deploying a s
 
 ## Quick Navigation
 
+- **[What You Can Do With PrintRelay](What-You-Can-Do-With-PrintRelay)** — Plain-English guide: why you'd reach for PrintRelay, real-world use cases, and everyday recipes
 - **[Quick Start: Rails](Quick-Start-Rails)** — 2-command install for Rails 7.1+ & 8.x apps
 - **[Using from Node, Python & Other Stacks](Using-from-Node-Python-and-Other-Stacks)** — REST, Generic WebSocket, HTTP polling, and conformance testing
 - **[Embedding the Rust Crates](Embedding-the-Rust-Crates)** — Use `printrelay-core` and `printrelay-transport` directly in Tauri, Dioxus, or custom daemons
