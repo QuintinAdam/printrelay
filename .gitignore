@@ -37,6 +37,10 @@ Thumbs.db
 .idea/
 .vscode/
 
+# Python
+__pycache__/
+*.py[cod]
+
 # Build / scratch artifacts
 *.log
 tmp/
