@@ -189,6 +189,52 @@ const bridge = createOriginGatedBridge({
 
 ---
 
+## Build Your Own Backend Engine (Any Language)
+
+PrintRelay is protocol-first and does **not** require Rails. You (or your coding agent — Claude Code, Antigravity, Codex, or Cursor) can paste the prompt below to build a drop-in server engine for Django, FastAPI, Laravel, Phoenix, Go, .NET, Spring, or Node.js and verify full compatibility automatically with `printrelay-agent conformance`.
+
+````markdown
+Implement a PrintRelay v1 server engine for **[YOUR LANGUAGE / FRAMEWORK]** using **[YOUR DATABASE]**.
+
+### 1. Read the source-of-truth specs & reference implementations first
+- `spec/PROTOCOL.md` — normative wire protocol, auth rules, error envelope, and real-time events
+- `spec/openapi.yaml` — OpenAPI 3.1 contract for `/api/hardware/v1/*`
+- `spec/schemas/*.json` — Draft 2020-12 JSON Schemas for every request/response payload
+- `templates/node-express-backend/server.mjs` — minimal reference server passing 13/13 conformance
+- `gems/printrelay-rails/` — full production Rails Engine reference (models, hooks, admin UI)
+
+### 2. Data model & security requirements
+- Tables/models: `stations`, `pairing_codes`, `print_jobs`, `diagnostic_reports`, `crash_reports` (string UUID PKs).
+- Pairing codes: 6-character unambiguous alphabet (exclude `I`, `L`, `O`, `0`, `1`), normalized uppercase with dashes/spaces stripped, single-use, 15-minute TTL.
+- Station tokens: configurable prefix (default `prst_`) + 32 random URL-safe bytes; store only SHA-256 hex digest at rest and compare in constant time.
+- Return uniform error JSON `{ "error": { "code": "...", "message": "..." } }` for all non-2xx responses.
+- Keep it domain-agnostic (accounts, stations, printers, jobs, peripherals — no app-specific business logic) and expose pluggable auth/tenancy hooks.
+
+### 3. Implement `/api/hardware/v1/*` endpoints
+- `POST /api/hardware/v1/pair` — unauthenticated; returns `201` with `api_version: 1`, `station_id`, `station_token`, `ws_url`, `transport`, and optional `account` (`422` for invalid/expired code).
+- `POST /api/hardware/v1/heartbeat` — updates `last_seen_at`, printers, diagnostics; returns `200` with `assigned_printers`, `pending_jobs_count`, and optional `capabilities`/`metadata`.
+- `GET /api/hardware/v1/jobs/next` — atomically claims oldest queued job (`FOR UPDATE SKIP LOCKED` on Postgres or transaction lock on SQLite); expire stale `raw_base64` jobs past TTL (`canceled`/`expired`) and never re-deliver unconfirmed claimed raw jobs; return `204` if empty.
+- `POST /api/hardware/v1/jobs/:id/status` — validate `status` (`printing` | `printed` | `failed`) before job lookup (`422` on invalid status, `404` if missing); make terminal states idempotent and clear `content_base64` at rest.
+- `DELETE /api/hardware/v1/station` — revoke token, cancel pending jobs, disconnect sockets (`204`; subsequent calls must return `401`).
+- `PATCH /api/hardware/v1/station/printers` — assign a local printer queue to a logical role (`200` / `422`).
+- `POST /api/hardware/v1/diagnostics` — enforce raw body cap of 256 KB (`413 diagnostics_too_large`), return `201`.
+- `POST /api/hardware/v1/crashes` — idempotent insert by client UUID `id`, max 20 entries per request, return `201 { "accepted": [...] }`.
+
+### 4. Real-time push (pick one)
+- **Generic JSON WebSocket (`/ws/hardware`)**: authenticate strictly via `Authorization: Bearer <token>` on upgrade (never accept browser cookies) and emit `{ "event": "job_available", "job_id": "...", "kind": "...", "title": "..." }`, `{ "event": "config_updated" }`, or `{ "event": "peripheral_command", ... }`.
+- **HTTP-only Polling**: return `transport: "polling"` from `/pair` and omit `ws_url`; agents automatically poll `/jobs/next` and `/heartbeat`.
+
+### 5. Verify automatically
+Start your server and run the official conformance suite until it reports **13 passed, 0 failed, 0 skipped**:
+```bash
+printrelay-agent conformance --server http://127.0.0.1:<PORT> --pairing-code <CODE>
+```
+Also verify a full end-to-end job delivery using `printrelay-agent serve --mock-printer --api-origin http://127.0.0.1:<PORT>`.
+If you'd like to share it with the community, open a PR adding it under `templates/<framework>-backend/`!
+````
+
+---
+
 ## Architecture
 
 <p align="center">
