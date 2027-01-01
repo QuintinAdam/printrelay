@@ -1,0 +1,40 @@
+name: Link Check
+
+on:
+  pull_request:
+    paths:
+      - "README.md"
+      - "CONTRIBUTING.md"
+      - "THIRD_PARTY_NOTICES.md"
+      - "SECURITY.md"
+      - "CODE_OF_CONDUCT.md"
+      - "CHANGELOG.md"
+      - "docs/**"
+      - "spec/**"
+  schedule:
+    - cron: "41 5 * * 3"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lychee:
+    name: Check Markdown & HTML links
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Run lychee link checker
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --no-progress
+            --exclude-all-private
+            --accept 200,429
+            ./README.md ./CONTRIBUTING.md ./THIRD_PARTY_NOTICES.md ./SECURITY.md ./CODE_OF_CONDUCT.md ./CHANGELOG.md ./spec/PROTOCOL.md ./docs/ARCHITECTURE.md ./docs/PLAN.md ./docs/ROADMAP.md ./docs/guide/index.html ./docs/wiki
+          fail: true

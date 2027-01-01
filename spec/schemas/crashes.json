@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://printrelay.dev/schemas/v1/crashes.json",
+  "title": "Crashes",
+  "$defs": {
+    "CrashReport": {
+      "type": "object",
+      "required": ["id", "occurred_at", "source", "kind", "message"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "occurred_at": { "type": "string", "format": "date-time" },
+        "source": { "type": "string" },
+        "kind": { "type": "string" },
+        "message": { "type": "string", "maxLength": 500 },
+        "app_version": { "type": ["string", "null"] },
+        "agent_version": { "type": ["string", "null"] },
+        "os": { "type": ["string", "null"] },
+        "details": { "type": ["object", "null"] }
+      }
+    },
+    "CrashesRequest": {
+      "type": "object",
+      "required": ["crashes"],
+      "properties": {
+        "crashes": {
+          "type": "array",
+          "maxItems": 20,
+          "items": { "$ref": "#/$defs/CrashReport" }
+        }
+      }
+    },
+    "CrashesResponse": {
+      "type": "object",
+      "required": ["accepted"],
+      "properties": {
+        "accepted": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://printrelay.dev/schemas/v1/peripheral_command.json",
+  "title": "PeripheralCommand",
+  "type": "object",
+  "required": ["driver", "action"],
+  "properties": {
+    "driver": { "type": "string", "minLength": 1 },
+    "action": { "type": "string", "minLength": 1 },
+    "target": { "type": ["string", "null"] },
+    "params": { "type": "object" }
+  }
+}

@@ -1,0 +1,55 @@
+[package]
+name = "printrelay-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+description = "Core protocol types, printer backends, peripheral drivers, SQLite job queue, and OS secret vault for PrintRelay"
+
+[lints]
+workspace = true
+
+[features]
+default = ["win32", "cups", "tcp9100", "sqlite-queue", "mock"]
+win32 = []
+cups = ["dep:tempfile"]
+tcp9100 = []
+sqlite-queue = ["dep:rusqlite", "dep:tempfile"]
+mock = []
+pdfium = ["dep:pdfium-render"]
+serial = ["dep:serialport"]
+keychain = ["dep:security-framework"]
+dpapi = []
+
+[dependencies]
+base64 = { workspace = true }
+chrono = { workspace = true }
+pdfium-render = { version = "0.9", default-features = false, features = ["pdfium_latest", "thread_safe"], optional = true }
+rand = { workspace = true }
+rusqlite = { workspace = true, optional = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+serialport = { version = "4.10", default-features = false, optional = true }
+tempfile = { workspace = true, optional = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_Graphics_Printing",
+    "Win32_Security",
+    "Win32_Security_Cryptography",
+    "Win32_Storage_Xps",
+] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+security-framework = { version = "3", optional = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

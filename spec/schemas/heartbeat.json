@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://printrelay.dev/schemas/v1/heartbeat.json",
+  "title": "Heartbeat",
+  "$defs": {
+    "DiscoveredPrinter": {
+      "type": "object",
+      "required": ["name", "display_name", "state", "is_default", "is_thermal", "connection", "bins", "papers"],
+      "properties": {
+        "name": { "type": "string" },
+        "display_name": { "type": "string" },
+        "state": { "type": "string", "enum": ["online", "offline", "error", "unknown"] },
+        "is_default": { "type": "boolean" },
+        "is_thermal": { "type": "boolean" },
+        "connection": { "type": "string", "enum": ["usb", "spooler", "cups", "lan_9100", "network", "unknown"] },
+        "bins": { "type": "array", "items": { "type": "string" } },
+        "papers": { "type": "array", "items": { "type": "string" } },
+        "spooler_error": { "type": ["string", "null"] },
+        "drawer_open": { "type": ["boolean", "null"] }
+      }
+    },
+    "HeartbeatRequest": {
+      "type": "object",
+      "required": ["os", "arch", "agent_version", "printers"],
+      "properties": {
+        "os": { "type": "string", "enum": ["windows", "macos", "linux"] },
+        "arch": { "type": "string", "enum": ["x64", "arm64"] },
+        "app_version": { "type": "string" },
+        "agent_version": { "type": "string" },
+        "background_printing": { "type": "boolean" },
+        "printers": { "type": "array", "items": { "$ref": "#/$defs/DiscoveredPrinter" } },
+        "diagnostics": {
+          "type": "object",
+          "properties": {
+            "queue_depth": { "type": "integer", "minimum": 0 },
+            "last_error": { "type": ["string", "null"] },
+            "held_jobs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["printer_name", "count", "reason", "since"],
+                "properties": {
+                  "printer_name": { "type": "string" },
+                  "count": { "type": "integer", "minimum": 1 },
+                  "reason": { "type": "string" },
+                  "message": { "type": ["string", "null"] },
+                  "since": { "type": "string", "format": "date-time" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "HeartbeatResponse": {
+      "type": "object",
+      "required": ["ok", "server_time", "pending_jobs_count"],
+      "properties": {
+        "ok": { "type": "boolean" },
+        "server_time": { "type": "string", "format": "date-time" },
+        "account": {
+          "type": "object",
+          "properties": {
+            "slug": { "type": "string" },
+            "name": { "type": "string" }
+          }
+        },
+        "assigned_printers": {
+          "type": "object",
+          "properties": {
+            "roles": { "type": "object", "additionalProperties": { "type": "string" } },
+            "printer_attributes": { "type": "object" },
+            "cash_drawer_enabled": { "type": "boolean" },
+            "drawer_pulse": { "type": "string", "enum": ["pin2", "pin5"] }
+          }
+        },
+        "capabilities": { "type": "object" },
+        "metadata": { "type": "object" },
+        "pending_jobs_count": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

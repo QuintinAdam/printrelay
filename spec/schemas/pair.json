@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://printrelay.dev/schemas/v1/pair.json",
+  "title": "Pair",
+  "$defs": {
+    "PairRequest": {
+      "type": "object",
+      "required": ["pairing_code", "name", "os", "arch", "agent_version"],
+      "properties": {
+        "pairing_code": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "os": { "type": "string", "enum": ["windows", "macos", "linux"] },
+        "arch": { "type": "string", "enum": ["x64", "arm64"] },
+        "app_version": { "type": "string" },
+        "agent_version": { "type": "string" },
+        "background_printing": { "type": "boolean" }
+      }
+    },
+    "PairResponse": {
+      "type": "object",
+      "required": ["api_version", "station_id", "station_token"],
+      "properties": {
+        "api_version": { "type": "integer", "const": 1 },
+        "station_id": { "type": "string", "minLength": 1 },
+        "station_token": { "type": "string", "minLength": 1 },
+        "cable_url": { "type": ["string", "null"] },
+        "ws_url": { "type": ["string", "null"] },
+        "transport": { "type": ["string", "null"], "enum": ["actioncable", "ws", "polling", null] },
+        "account": {
+          "type": "object",
+          "required": ["id", "slug", "name"],
+          "properties": {
+            "id": { "type": "string" },
+            "slug": { "type": "string" },
+            "name": { "type": "string" },
+            "url": { "type": ["string", "null"] },
+            "time_zone": { "type": ["string", "null"] }
+          }
+        }
+      }
+    }
+  }
+}

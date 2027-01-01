@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://printrelay.dev/schemas/v1/diagnostics.json",
+  "title": "Diagnostics",
+  "$defs": {
+    "DiagnosticsRequest": {
+      "type": "object",
+      "required": ["summary", "payload"],
+      "properties": {
+        "summary": { "type": "string" },
+        "payload": {
+          "type": "object",
+          "required": ["agent_version", "os", "printers", "recent_logs"],
+          "properties": {
+            "app_version": { "type": "string" },
+            "agent_version": { "type": "string" },
+            "os": { "type": "string" },
+            "printers": { "type": "array" },
+            "recent_logs": { "type": "array", "items": { "type": "string" } }
+          },
+          "additionalProperties": true
+        }
+      }
+    },
+    "DiagnosticsResponse": {
+      "type": "object",
+      "required": ["id", "created_at"],
+      "properties": {
+        "id": { "type": "string" },
+        "created_at": { "type": "string", "format": "date-time" }
+      }
+    }
+  }
+}

@@ -1,0 +1,42 @@
+name: Hardware Driver Request
+description: Request support for a printer model, label language, cash drawer, or serial peripheral.
+title: "[Hardware]: "
+labels: ["hardware", "enhancement"]
+body:
+  - type: input
+    id: device
+    attributes:
+      label: Device Make & Model
+      placeholder: "e.g., Zebra ZD421, Star TSP143III, Epson TM-m30III, Toledo Scale"
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection Type
+      options:
+        - USB
+        - LAN TCP 9100
+        - IPP / CUPS
+        - Windows Spooler
+        - Serial / USB-Serial (COM / ttyACM / cu.usbmodem)
+        - Bluetooth / Other
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      multiple: true
+      options:
+        - Windows
+        - macOS
+        - Linux (x64)
+        - Linux / Raspberry Pi (arm64)
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Protocol / Command Details
+      description: Share ESC/POS, ZPL, EPL, IPP, or serial framing details if available.

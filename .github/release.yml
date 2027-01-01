@@ -1,0 +1,29 @@
+changelog:
+  exclude:
+    labels:
+      - ignore-for-release
+      - duplicate
+    authors:
+      - dependabot
+  categories:
+    - title: Breaking Changes
+      labels:
+        - breaking
+    - title: Features & Hardware Drivers
+      labels:
+        - enhancement
+        - hardware
+        - sdk
+    - title: Bug Fixes & Reliability
+      labels:
+        - bug
+        - queue
+    - title: Security
+      labels:
+        - security
+    - title: Documentation & Community
+      labels:
+        - documentation
+    - title: Maintenance
+      labels:
+        - "*"

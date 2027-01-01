@@ -1,0 +1,551 @@
+openapi: 3.1.0
+info:
+  title: PrintRelay Hardware Protocol API
+  version: "1.0.0"
+  description: >
+    Versioned cloud-to-station wire protocol for PrintRelay. Implemented by
+    printrelay-rails and any third-party backend (Node, Python, Go, Elixir, PHP).
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+servers:
+  - url: http://localhost:3000
+    description: Local development server
+security:
+  - StationBearer: []
+paths:
+  /api/hardware/v1/pair:
+    post:
+      summary: Exchange a pairing code for a permanent station token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PairRequest"
+      responses:
+        "201":
+          description: Station paired
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PairResponse"
+        "422":
+          description: Invalid or expired pairing code
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "429":
+          description: Rate limited
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /api/hardware/v1/heartbeat:
+    post:
+      summary: Report station health, discovered printers, and queue diagnostics
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HeartbeatRequest"
+      responses:
+        "200":
+          description: Heartbeat accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HeartbeatResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/hardware/v1/jobs/next:
+    get:
+      summary: Atomically claim the oldest queued print job for this station
+      responses:
+        "200":
+          description: Print job claimed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NextJobResponse"
+        "204":
+          description: No job available
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/hardware/v1/jobs/{id}/status:
+    post:
+      summary: Report progress or completion status for a print job
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JobStatusRequest"
+      responses:
+        "200":
+          description: Status recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobStatusResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: Job not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "422":
+          description: Invalid status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /api/hardware/v1/station:
+    delete:
+      summary: Revoke this station token and disconnect
+      responses:
+        "204":
+          description: Station revoked
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/hardware/v1/station/printers:
+    patch:
+      summary: Assign a local printer queue to a logical role
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignPrinterRequest"
+      responses:
+        "200":
+          description: Printer role updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssignPrinterResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          description: Invalid role or printer name
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /api/hardware/v1/diagnostics:
+    post:
+      summary: Upload a sanitized diagnostic bundle (max 256 KB)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DiagnosticsRequest"
+      responses:
+        "201":
+          description: Diagnostics stored
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DiagnosticsResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "413":
+          description: Diagnostics payload exceeds 256 KB
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /api/hardware/v1/crashes:
+    post:
+      summary: Upload up to 20 idempotent crash/panic entries
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CrashesRequest"
+      responses:
+        "201":
+          description: Crashes accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CrashesResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+components:
+  securitySchemes:
+    StationBearer:
+      type: http
+      scheme: bearer
+      description: Station token issued by POST /api/hardware/v1/pair (default prefix prst_)
+  responses:
+    Unauthorized:
+      description: Missing, invalid, or revoked station token
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+  schemas:
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+    PrinterAttributes:
+      type: object
+      properties:
+        bin:
+          type: ["string", "null"]
+        paper:
+          type: ["string", "null"]
+        rotate:
+          type: ["integer", "null"]
+          enum: [0, 90, 180, 270, null]
+        fit_to_page:
+          type: ["boolean", "null"]
+        copies:
+          type: ["integer", "null"]
+          minimum: 1
+        drawer_pulse:
+          type: ["string", "null"]
+          enum: [pin2, pin5, null]
+    DiscoveredPrinter:
+      type: object
+      required: [name, display_name, state, is_default, is_thermal, connection, bins, papers]
+      properties:
+        name:
+          type: string
+        display_name:
+          type: string
+        state:
+          type: string
+          enum: [online, offline, error, unknown]
+        is_default:
+          type: boolean
+        is_thermal:
+          type: boolean
+        connection:
+          type: string
+          enum: [usb, spooler, cups, lan_9100, network, unknown]
+        bins:
+          type: array
+          items:
+            type: string
+        papers:
+          type: array
+          items:
+            type: string
+        spooler_error:
+          type: ["string", "null"]
+        drawer_open:
+          type: ["boolean", "null"]
+    PairRequest:
+      type: object
+      required: [pairing_code, name, os, arch, agent_version]
+      properties:
+        pairing_code:
+          type: string
+        name:
+          type: string
+        os:
+          type: string
+          enum: [windows, macos, linux]
+        arch:
+          type: string
+          enum: [x64, arm64]
+        app_version:
+          type: string
+        agent_version:
+          type: string
+        background_printing:
+          type: boolean
+    PairedAccount:
+      type: object
+      required: [id, slug, name]
+      properties:
+        id:
+          type: string
+        slug:
+          type: string
+        name:
+          type: string
+        url:
+          type: ["string", "null"]
+        time_zone:
+          type: ["string", "null"]
+    PairResponse:
+      type: object
+      required: [api_version, station_id, station_token]
+      properties:
+        api_version:
+          type: integer
+          const: 1
+        station_id:
+          type: string
+        station_token:
+          type: string
+        cable_url:
+          type: ["string", "null"]
+        ws_url:
+          type: ["string", "null"]
+        transport:
+          type: ["string", "null"]
+          enum: [actioncable, ws, polling, null]
+        account:
+          $ref: "#/components/schemas/PairedAccount"
+    HeldJobsStatus:
+      type: object
+      required: [printer_name, count, reason, since]
+      properties:
+        printer_name:
+          type: string
+        count:
+          type: integer
+          minimum: 1
+        reason:
+          type: string
+        message:
+          type: ["string", "null"]
+        since:
+          type: string
+          format: date-time
+    HeartbeatDiagnostics:
+      type: object
+      properties:
+        queue_depth:
+          type: integer
+          minimum: 0
+        last_error:
+          type: ["string", "null"]
+        held_jobs:
+          type: array
+          items:
+            $ref: "#/components/schemas/HeldJobsStatus"
+    HeartbeatRequest:
+      type: object
+      required: [os, arch, agent_version, printers]
+      properties:
+        os:
+          type: string
+          enum: [windows, macos, linux]
+        arch:
+          type: string
+          enum: [x64, arm64]
+        app_version:
+          type: string
+        agent_version:
+          type: string
+        background_printing:
+          type: boolean
+        printers:
+          type: array
+          items:
+            $ref: "#/components/schemas/DiscoveredPrinter"
+        diagnostics:
+          $ref: "#/components/schemas/HeartbeatDiagnostics"
+    AssignedPrinters:
+      type: object
+      properties:
+        roles:
+          type: object
+          additionalProperties:
+            type: string
+        printer_attributes:
+          $ref: "#/components/schemas/PrinterAttributes"
+        cash_drawer_enabled:
+          type: boolean
+        drawer_pulse:
+          type: string
+          enum: [pin2, pin5]
+    HeartbeatResponse:
+      type: object
+      required: [ok, server_time, pending_jobs_count]
+      properties:
+        ok:
+          type: boolean
+        server_time:
+          type: string
+          format: date-time
+        account:
+          type: object
+          properties:
+            slug:
+              type: string
+            name:
+              type: string
+        assigned_printers:
+          $ref: "#/components/schemas/AssignedPrinters"
+        capabilities:
+          type: object
+          additionalProperties: true
+        metadata:
+          type: object
+          additionalProperties: true
+        pending_jobs_count:
+          type: integer
+          minimum: 0
+    PrintJob:
+      type: object
+      required: [id, kind, title, printer_name, attempts, created_at]
+      properties:
+        id:
+          type: string
+        kind:
+          type: string
+          enum: [pdf_uri, pdf_base64, raw_base64]
+        title:
+          type: string
+        printer_name:
+          type: string
+        content_url:
+          type: ["string", "null"]
+        content_base64:
+          type: ["string", "null"]
+        options:
+          $ref: "#/components/schemas/PrinterAttributes"
+        attempts:
+          type: integer
+          minimum: 0
+        created_at:
+          type: string
+          format: date-time
+    NextJobResponse:
+      type: object
+      required: [job]
+      properties:
+        job:
+          $ref: "#/components/schemas/PrintJob"
+    JobStatusRequest:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [printing, printed, failed]
+        error_code:
+          type: ["string", "null"]
+        error_message:
+          type: ["string", "null"]
+    JobStatusResponse:
+      type: object
+      required: [ok, status]
+      properties:
+        ok:
+          type: boolean
+        status:
+          type: string
+          enum: [printing, printed, failed, canceled]
+    AssignPrinterRequest:
+      type: object
+      required: [role, printer_name]
+      properties:
+        role:
+          type: string
+          minLength: 1
+        printer_name:
+          type: string
+          minLength: 1
+    AssignPrinterResponse:
+      type: object
+      required: [ok, assigned_printers]
+      properties:
+        ok:
+          type: boolean
+        assigned_printers:
+          $ref: "#/components/schemas/AssignedPrinters"
+    DiagnosticsRequest:
+      type: object
+      required: [summary, payload]
+      properties:
+        summary:
+          type: string
+        payload:
+          type: object
+          required: [agent_version, os, printers, recent_logs]
+          properties:
+            app_version:
+              type: string
+            agent_version:
+              type: string
+            os:
+              type: string
+            printers:
+              type: array
+              items:
+                $ref: "#/components/schemas/DiscoveredPrinter"
+            recent_logs:
+              type: array
+              items:
+                type: string
+          additionalProperties: true
+    DiagnosticsResponse:
+      type: object
+      required: [id, created_at]
+      properties:
+        id:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+    CrashReport:
+      type: object
+      required: [id, occurred_at, source, kind, message]
+      properties:
+        id:
+          type: string
+        occurred_at:
+          type: string
+          format: date-time
+        source:
+          type: string
+        kind:
+          type: string
+        message:
+          type: string
+          maxLength: 500
+        app_version:
+          type: ["string", "null"]
+        agent_version:
+          type: ["string", "null"]
+        os:
+          type: ["string", "null"]
+        details:
+          type: ["object", "null"]
+          additionalProperties: true
+    CrashesRequest:
+      type: object
+      required: [crashes]
+      properties:
+        crashes:
+          type: array
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/CrashReport"
+    CrashesResponse:
+      type: object
+      required: [accepted]
+      properties:
+        accepted:
+          type: array
+          items:
+            type: string

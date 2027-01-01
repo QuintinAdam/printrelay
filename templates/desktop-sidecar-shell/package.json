@@ -1,0 +1,22 @@
+{
+  "name": "printrelay-desktop-sidecar-shell",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Minimal Node/Electron sidecar shell spawning printrelay-agent and exposing an origin-gated bridge.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@printrelay/protocol": "file:../../sdks/typescript"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.8.0"
+  }
+}

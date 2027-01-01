@@ -1,0 +1,38 @@
+# frozen_string_literal: true
+
+PrintRelay.configure do |config|
+  # Token prefixes (change only if migrating an existing deployment).
+  config.token_prefix = "prst_"
+  config.handoff_prefix = "prhc_"
+
+  # ActionCable WebSocket URL returned on POST /api/hardware/v1/pair.
+  # config.cable_url = ->(request) { "#{request.ssl? ? 'wss' : 'ws'}://#{request.host_with_port}/cable" }
+  # config.ws_url = nil
+  # config.transport = :actioncable
+
+  # Multi-tenant wrapper executed around job claiming and status updates.
+  # config.tenant_resolver = ->(station, &blk) { blk.call }
+
+  # Protect the optional admin UI (/admin/stations).
+  # config.authenticate_admin = -> { head :unauthorized unless current_user }
+  # config.authorize_admin = -> { head :forbidden unless current_user.admin? }
+
+  # Optional pairing rate limiter: return false to respond with 429 rate_limited.
+  # config.rate_limiter = ->(request) { true }
+
+  # Lifecycle hooks.
+  # config.on_job_printed = ->(job, station) {}
+  # config.on_job_failed = ->(job, station) {}
+  # config.before_claim_job = ->(station, jobs_scope, now) {}
+  # config.on_station_revoked = ->(station) {}
+  # config.on_crash_reported = ->(crash_report, station) {}
+
+  # Timeouts and limits.
+  config.station_online_window = 90.seconds
+  config.claim_timeout = 2.minutes
+  config.raw_job_ttl = 2.minutes
+  config.diagnostics_max_bytes = 256 * 1024
+  config.crashes_max_per_request = 20
+  config.crashes_retention_per_station = 50
+  config.diagnostics_retention_per_station = 10
+end

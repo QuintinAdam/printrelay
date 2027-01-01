@@ -1,0 +1,185 @@
+<div class="pr-header">
+  <div class="pr-brand">
+    <span class="pr-logo">PR</span>
+    <div>
+      <h1>PrintRelay Stations</h1>
+      <p class="pr-subtitle">Paired hardware agents, live printers, and recent jobs</p>
+    </div>
+  </div>
+  <%= button_to "Generate pairing code", pairing_code_admin_stations_path, method: :post, class: "pr-btn pr-btn-primary" %>
+</div>
+
+<% if flash[:notice] %>
+  <div class="pr-flash pr-flash-notice"><%= flash[:notice] %></div>
+<% end %>
+<% if flash[:alert] %>
+  <div class="pr-flash pr-flash-alert"><%= flash[:alert] %></div>
+<% end %>
+
+<% if @active_pairing_code.present? %>
+  <div class="pr-card pr-code-banner">
+    <div>
+      <div class="pr-meta">Enter this pairing code in your PrintRelay agent</div>
+      <div class="pr-pairing-code"><%= @active_pairing_code %></div>
+    </div>
+    <div class="pr-meta" id="pr-countdown" data-expires-at="<%= @active_pairing_expires_at %>">
+      Expires at <%= @active_pairing_expires_at %>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var el = document.getElementById("pr-countdown");
+      if (!el || !el.dataset.expiresAt) return;
+      var target = Date.parse(el.dataset.expiresAt);
+      function tick() {
+        var secs = Math.max(0, Math.floor((target - Date.now()) / 1000));
+        if (secs === 0) {
+          el.textContent = "Expired — generate a new code";
+          return;
+        }
+        var m = Math.floor(secs / 60);
+        var s = String(secs % 60).padStart(2, "0");
+        el.textContent = "Expires in " + m + ":" + s;
+        setTimeout(tick, 1000);
+      }
+      tick();
+    })();
+  </script>
+<% end %>
+
+<% if @stations.empty? %>
+  <div class="pr-card pr-empty">
+    No stations paired yet. Click <strong>Generate pairing code</strong> to connect your first printer agent.
+  </div>
+<% else %>
+  <% @stations.each do |station| %>
+    <div class="pr-card">
+      <div class="pr-station-head">
+        <div>
+          <div class="pr-station-title">
+            <span><%= station.name %></span>
+            <% if station.revoked? %>
+              <span class="pr-badge pr-badge-revoked">Revoked</span>
+            <% elsif station.online? %>
+              <span class="pr-badge pr-badge-online">Online</span>
+            <% else %>
+              <span class="pr-badge pr-badge-offline">Offline</span>
+            <% end %>
+          </div>
+          <div class="pr-meta">
+            <% if station.os_summary %><%= station.os_summary %> &middot; <% end %>
+            <% if station.agent_version %>Agent v<%= station.agent_version %> &middot; <% end %>
+            <% if station.last_seen_at %>
+              Last seen <%= time_ago_in_words(station.last_seen_at) %> ago
+            <% else %>
+              Never checked in
+            <% end %>
+            <% if station.account_name.present? %>
+              &middot; <%= station.account_name %>
+            <% end %>
+          </div>
+        </div>
+        <% unless station.revoked? %>
+          <div class="pr-actions">
+            <%= button_to "Test print", test_print_admin_station_path(station), method: :post, class: "pr-btn" %>
+            <%= button_to "Disconnect", admin_station_path(station), method: :delete, class: "pr-btn pr-btn-danger", data: { turbo_confirm: "Disconnect #{station.name}?" } %>
+          </div>
+        <% end %>
+      </div>
+
+      <% problems = station.problems %>
+      <% if problems.any? %>
+        <div class="pr-problems">
+          <ul>
+            <% problems.each do |line| %>
+              <li><%= line %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <% printers = station.printer_objects %>
+      <% if printers.empty? %>
+        <div class="pr-meta">No printers reported yet.</div>
+      <% else %>
+        <table class="pr-table">
+          <thead>
+            <tr>
+              <th>Printer</th>
+              <th>State</th>
+              <th>Connection</th>
+              <th>Trays</th>
+              <th>Papers</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% printers.each do |printer| %>
+              <tr>
+                <td>
+                  <strong><%= printer.display_name %></strong>
+                  <% if printer.display_name != printer.name %>
+                    <div class="pr-meta pr-mono"><%= printer.name %></div>
+                  <% end %>
+                </td>
+                <td>
+                  <span class="pr-badge <%= printer.state == 'online' ? 'pr-badge-online' : 'pr-badge-offline' %>">
+                    <%= printer.state %>
+                  </span>
+                </td>
+                <td class="pr-mono"><%= printer.connection %></td>
+                <td>
+                  <% printer.bins.each do |bin| %>
+                    <span class="pr-pill"><%= bin %></span>
+                  <% end %>
+                </td>
+                <td>
+                  <% printer.papers.each do |paper| %>
+                    <span class="pr-pill"><%= paper %></span>
+                  <% end %>
+                </td>
+                <td>
+                  <% unless station.revoked? %>
+                    <%= button_to "Test", test_print_admin_station_path(station, printer_name: printer.name), method: :post, class: "pr-btn" %>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>
+
+<% if @recent_jobs.any? %>
+  <h2 class="pr-section-title">Recent Jobs</h2>
+  <div class="pr-card" style="padding: 8px 16px;">
+    <table class="pr-table">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Printer</th>
+          <th>Kind</th>
+          <th>Status</th>
+          <th>Created</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @recent_jobs.each do |job| %>
+          <tr>
+            <td><%= job.title %></td>
+            <td class="pr-mono"><%= job.printer_name %></td>
+            <td class="pr-mono"><%= job.kind %></td>
+            <td>
+              <span class="pr-badge <%= job.printed? ? 'pr-badge-online' : (job.failed? ? 'pr-badge-revoked' : 'pr-badge-offline') %>">
+                <%= job.status %>
+              </span>
+            </td>
+            <td class="pr-meta"><%= time_ago_in_words(job.created_at) %> ago</td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

@@ -1,0 +1,88 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-binaries:
+    name: Build (${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+            bin: printrelay-agent
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            bin: printrelay-agent
+          - os: macos-13
+            target: x86_64-apple-darwin
+            bin: printrelay-agent
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            bin: printrelay-agent.exe
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Build release binary
+        run: cargo build --release --locked -p printrelay-agent --target ${{ matrix.target }}
+
+      - name: Package archive & SHA-256
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="dist/printrelay-agent-${{ matrix.target }}"
+          mkdir -p "$out"
+          cp "target/${{ matrix.target }}/release/${{ matrix.bin }}" "$out/"
+          cp LICENSE README.md "$out/"
+          if [[ "${{ matrix.os }}" == "windows-latest" ]]; then
+            (cd dist && 7z a "printrelay-agent-${{ matrix.target }}.zip" "printrelay-agent-${{ matrix.target }}")
+            sha256sum "dist/printrelay-agent-${{ matrix.target }}.zip" > "dist/printrelay-agent-${{ matrix.target }}.zip.sha256"
+          else
+            tar -czf "dist/printrelay-agent-${{ matrix.target }}.tar.gz" -C dist "printrelay-agent-${{ matrix.target }}"
+            shasum -a 256 "dist/printrelay-agent-${{ matrix.target }}.tar.gz" > "dist/printrelay-agent-${{ matrix.target }}.tar.gz.sha256"
+          fi
+
+      - name: Upload release artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: printrelay-agent-${{ matrix.target }}
+          path: dist/*
+
+  github-release:
+    name: Create GitHub Release
+    needs: build-binaries
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Publish Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            artifacts/*.tar.gz
+            artifacts/*.zip
+            artifacts/*.sha256

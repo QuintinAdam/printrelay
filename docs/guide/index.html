@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PrintRelay — Open-Source Local Printing &amp; POS Hardware Bridge</title>
+  <meta name="description" content="Drop-in, self-hosted, MIT-licensed PrintNode alternative. Modular Rust hardware sidecar, official Rails Engine, TypeScript SDK, and open wire protocol v1." />
+  <meta property="og:title" content="PrintRelay — Open-Source PrintNode Alternative" />
+  <meta property="og:description" content="Rust hardware sidecar, Rails Engine, TypeScript SDK, and Open Protocol v1 for silent PDF, ESC/POS, ZPL, and cash drawer control." />
+  <meta property="og:image" content="docs/og-card.png" />
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0f172a;
+      --surface-2: #111c33;
+      --border: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #22d3ee;
+      --amber: #f59e0b;
+      --radius: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 20% 0%, #0c1f38 0%, var(--bg) 52%);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+    }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    header {
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 1.2rem; color: var(--text); }
+    .brand img { width: 34px; height: 34px; border-radius: 8px; }
+    nav { display: flex; gap: 18px; font-size: 0.92rem; }
+    .hero { padding: 56px 0 36px; text-align: center; }
+    .hero img.banner { width: 100%; border-radius: 16px; border: 1px solid var(--border); box-shadow: 0 24px 60px rgba(0,0,0,0.45); }
+    .hero h1 { font-size: clamp(2rem, 4vw, 3rem); margin: 28px 0 12px; letter-spacing: -0.02em; }
+    .hero p { max-width: 720px; margin: 0 auto 28px; color: var(--muted); font-size: 1.1rem; }
+    .cta-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-block;
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-weight: 650;
+      font-size: 0.95rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+    .btn.primary { background: linear-gradient(135deg, #06b6d4, #22d3ee); color: #04101c; border-color: transparent; }
+    .btn:hover { text-decoration: none; opacity: 0.92; }
+    .section { padding: 38px 0; }
+    .section h2 { font-size: 1.6rem; margin: 0 0 16px; letter-spacing: -0.01em; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 1.05rem; color: #e2e8f0; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .tag { display: inline-block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--amber); margin-bottom: 8px; }
+    pre {
+      background: #050811;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 0.86rem;
+      color: #e2e8f0;
+    }
+    .diagram img { width: 100%; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); }
+    .promo img { width: 100%; max-width: 820px; border-radius: 14px; border: 1px solid var(--border); display: block; margin: 0 auto; }
+    footer { border-top: 1px solid var(--border); padding: 28px 0; margin-top: 40px; color: var(--muted); font-size: 0.88rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a class="brand" href="./">
+        <img src="docs/logo.png" alt="PrintRelay logo" />
+        <span>PrintRelay</span>
+      </a>
+      <nav>
+        <a href="#quickstart">Quick Start</a>
+        <a href="#architecture">Architecture</a>
+        <a href="spec/openapi.yaml">OpenAPI 3.1</a>
+        <a href="https://github.com/QuintinAdam/printrelay/wiki">Wiki</a>
+        <a href="https://github.com/QuintinAdam/printrelay">GitHub</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <img class="banner" src="docs/hero-banner.png" alt="PrintRelay — Open-Source Local Printing & POS Hardware Bridge" />
+      <h1>Silent Local Printing Without Per-Station Fees</h1>
+      <p>PrintRelay is a clean-room, MIT-licensed PrintNode alternative built in three composable layers: an Open Wire Protocol (v1), a lightweight Rust hardware sidecar with SQLite idempotency, and an official Rails Engine + multi-language SDK kit.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="#quickstart">Get Started in 2 Minutes</a>
+        <a class="btn" href="https://github.com/QuintinAdam/printrelay/wiki">Read the Wiki</a>
+        <a class="btn" href="spec/PROTOCOL.md">Protocol Spec v1</a>
+      </div>
+    </section>
+
+    <section class="section promo">
+      <h2 style="text-align:center;">30-Second Walkthrough</h2>
+      <a href="docs/promo/demo.mp4">
+        <img src="docs/promo/preview.gif" alt="PrintRelay Demo Walkthrough" />
+      </a>
+    </section>
+
+    <section class="section">
+      <div class="grid">
+        <div class="card">
+          <div class="tag">Rust Workspace</div>
+          <h3>Win32, CUPS &amp; TCP 9100</h3>
+          <p>Native spooler &amp; tray enumeration on Windows, macOS, and Linux (Raspberry Pi ready), plus ESC/POS status polling and a deterministic <code>MockPrinterBackend</code>.</p>
+        </div>
+        <div class="card">
+          <div class="tag">Rails Engine</div>
+          <h3>2-Command Install</h3>
+          <p><code>bundle add printrelay-rails</code> + <code>rails g printrelay:install</code> gives you migrations, ActionCable push, pairing UI, and a PrintNode compat adapter.</p>
+        </div>
+        <div class="card">
+          <div class="tag">Any Language</div>
+          <h3>Open Protocol &amp; Local IPC</h3>
+          <p>Implement 4 REST endpoints in Node, Python, Go, Elixir, or PHP — then validate everything automatically with <code>printrelay-agent conformance</code>.</p>
+        </div>
+        <div class="card">
+          <div class="tag">Security First</div>
+          <h3>Zero Cookie WS &amp; Vault</h3>
+          <p>Hashed SHA-256 tokens, OS vault storage (DPAPI and Keychain), constant-time <code>127.0.0.1</code> IPC Bearer auth, origin-gated preload bridge, and private-LAN TCP 9100 SSRF guards.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="quickstart" class="section">
+      <h2>Quick Start</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Rails 7.1+ / 8.x</h3>
+          <pre><code>bundle add printrelay-rails
+bin/rails g printrelay:install
+bin/rails db:migrate</code></pre>
+        </div>
+        <div class="card">
+          <h3>CLI &amp; Mock Mode</h3>
+          <pre><code>printrelay-agent printers --mock-printer --json
+printrelay-agent serve --mock-printer
+printrelay-agent conformance --server http://127.0.0.1:4310</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture" class="section diagram">
+      <h2>Architecture</h2>
+      <img src="docs/diagrams/architecture.svg" alt="PrintRelay three-layer architecture diagram" />
+    </section>
+
+    <footer>
+      <span>PrintRelay · MIT License · Zero SaaS Fees</span>
+      <span><a href="https://github.com/QuintinAdam/printrelay">github.com/QuintinAdam/printrelay</a></span>
+    </footer>
+  </div>
+</body>
+</html>

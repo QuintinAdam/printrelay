@@ -1,0 +1,46 @@
+name: Bug Report
+description: Report a reproducible bug in PrintRelay core, agent, Rails engine, or SDK.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - printrelay-agent (CLI / daemon / IPC)
+        - printrelay-core (printer / queue / peripheral / vault)
+        - printrelay-transport (WS / ActionCable / polling / conformance)
+        - printrelay-rails (Rails Engine)
+        - "@printrelay/protocol (TypeScript SDK)"
+        - Starter Template
+        - Documentation / Protocol Spec
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: "e.g., PrintRelay v0.1.0, Windows 11 x64 / macOS 15 arm64 / Ubuntu 24.04"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction Steps
+      description: Steps to reproduce (prefer `--mock-printer` if possible).
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Redacted Logs / Diagnostics
+      description: Remove any private tokens or customer data before pasting.
+      render: shell

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://printrelay.dev/schemas/v1/print_job.json",
+  "title": "PrintJob",
+  "type": "object",
+  "required": ["id", "kind", "title", "printer_name", "attempts", "created_at"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "kind": { "type": "string", "enum": ["pdf_uri", "pdf_base64", "raw_base64"] },
+    "title": { "type": "string" },
+    "printer_name": { "type": "string", "minLength": 1 },
+    "content_url": { "type": ["string", "null"] },
+    "content_base64": { "type": ["string", "null"] },
+    "options": {
+      "type": "object",
+      "properties": {
+        "bin": { "type": ["string", "null"] },
+        "paper": { "type": ["string", "null"] },
+        "rotate": { "type": ["integer", "null"], "enum": [0, 90, 180, 270, null] },
+        "fit_to_page": { "type": ["boolean", "null"] },
+        "copies": { "type": ["integer", "null"], "minimum": 1 },
+        "drawer_pulse": { "type": ["string", "null"], "enum": ["pin2", "pin5", null] }
+      }
+    },
+    "attempts": { "type": "integer", "minimum": 0 },
+    "created_at": { "type": "string", "format": "date-time" }
+  }
+}

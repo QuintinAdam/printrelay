@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation & Wiki
+    url: https://github.com/QuintinAdam/printrelay/wiki
+    about: Setup guides, protocol reference, and troubleshooting.
+  - name: Security Vulnerability Report
+    url: https://github.com/QuintinAdam/printrelay/security/advisories/new
+    about: Please report security issues privately here instead of public issues.

@@ -1,0 +1,231 @@
+<p align="center">
+  <img src="docs/hero-banner.png" alt="PrintRelay — Open-Source Local Printing & POS Hardware Bridge" width="100%">
+</p>
+
+<h1 align="center">PrintRelay</h1>
+
+<p align="center">
+  <strong><em>Drop-in, self-hosted, open-source PrintNode alternative — built in Rust, Rails, and TypeScript.</em></strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/QuintinAdam/printrelay/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/QuintinAdam/printrelay/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/QuintinAdam/printrelay/actions/workflows/pages.yml"><img alt="Pages" src="https://github.com/QuintinAdam/printrelay/actions/workflows/pages.yml/badge.svg"></a>
+  <a href="https://github.com/QuintinAdam/printrelay/actions/workflows/codeql.yml"><img alt="CodeQL" src="https://github.com/QuintinAdam/printrelay/actions/workflows/codeql.yml/badge.svg"></a>
+  <a href="https://securityscorecards.dev/viewer/?uri=github.com/QuintinAdam/printrelay"><img alt="OpenSSF Scorecard" src="https://api.securityscorecards.dev/projects/github.com/QuintinAdam/printrelay/badge"></a>
+  <img alt="MIT License" src="https://img.shields.io/badge/license-MIT-22d3ee?style=flat-square">
+  <img alt="Rust 2024" src="https://img.shields.io/badge/Rust-Edition_2024-f59e0b?style=flat-square">
+  <img alt="Rails 7.1+ / 8.x" src="https://img.shields.io/badge/Rails-7.1%2B_%2F_8.x-cc0000?style=flat-square">
+  <img alt="Open Protocol v1" src="https://img.shields.io/badge/Protocol-v1_OpenAPI-0ea5e9?style=flat-square">
+</p>
+
+<p align="center">
+  Silent, reliable local printing (PDF, RAW/ESC-POS thermal receipts, ZPL/EPL shipping labels), printer tray &amp; status discovery, cash drawers, and serial peripherals — with <strong>zero per-station SaaS fees</strong> and an open protocol any language can implement.
+</p>
+
+<p align="center">
+  <a href="https://quintinadam.github.io/printrelay/"><strong>Guide Hub</strong></a> ·
+  <a href="docs/wiki/Home.md"><strong>Wiki</strong></a> ·
+  <a href="spec/PROTOCOL.md"><strong>Protocol Spec (v1)</strong></a> ·
+  <a href="spec/openapi.yaml"><strong>OpenAPI 3.1</strong></a> ·
+  <a href="#quick-start">Quick Start</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="docs/ROADMAP.md">Roadmap</a>
+</p>
+
+---
+
+## 30-Second Walkthrough
+
+<p align="center">
+  <a href="docs/promo/demo.mp4">
+    <img src="docs/promo/preview.gif" alt="PrintRelay Walkthrough — Pairing, Silent Printing, SQLite Offline Recovery, and Conformance Pass" width="760">
+  </a>
+  <br>
+  <sub><b>30s Launch Walkthrough (1080p)</b> · <a href="docs/promo/demo.mp4">Watch full <code>demo.mp4</code></a></sub>
+</p>
+
+## Interface &amp; CLI Gallery
+
+<table>
+  <tr>
+    <td align="center" width="25%">
+      <img src="docs/screenshots/rails-admin-ui.png" alt="PrintRelay Rails Pairing & Printer Health UI" width="220"><br>
+      <sub><b>Rails Admin UI</b> · Pairing &amp; Station Health</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/screenshots/cli-printers-json.png" alt="PrintRelay CLI Printer Discovery JSON" width="220"><br>
+      <sub><b>CLI JSON Mode</b> · Printer &amp; Tray Discovery</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/screenshots/offline-queue-recovery.png" alt="PrintRelay SQLite Offline Queue Recovery" width="220"><br>
+      <sub><b>SQLite Queue</b> · Idempotent Hold &amp; Recovery</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/screenshots/conformance-pass.png" alt="PrintRelay Protocol Conformance Suite" width="220"><br>
+      <sub><b>Conformance CLI</b> · Rails &amp; Node Verified</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## Why Replace PrintNode with PrintRelay?
+
+Web apps (POS, e-commerce, restaurants, florists, bakeries, warehouses, clinics, fulfillment) need silent local printing without browser print dialogs or compounding per-station monthly fees.
+
+| Capability | PrintNode | PrintRelay |
+| --- | --- | --- |
+| **Licensing &amp; Cost** | Per-station monthly SaaS fee | **MIT License — Free &amp; self-hosted** |
+| **Wire Protocol** | Closed proprietary | **Open v1 spec (`spec/openapi.yaml` + JSON Schemas)** |
+| **Local Sidecar** | Closed binary | **Modular Rust crates (`printrelay-core`, `-transport`, `-agent`)** |
+| **Offline Resilience** | Limited | **Bundled SQLite WAL queue — idempotent by `job.id`, retry backoff, held-job alerts** |
+| **OS Support** | Windows / macOS | **Windows (Win32 + PDFium), macOS (CUPS), Linux / Raspberry Pi (CUPS / IPP)** |
+| **Network Thermal** | Basic raw | **Direct LAN TCP 9100 (SSRF-safe) + real-time ESC/POS `DLE EOT` status** |
+| **Peripherals** | Raw bytes | **Extensible `PeripheralDriver` (Pin 2/5 cash drawer + sensor watch, serial ports)** |
+| **CI / Hardware-Free Dev** | Needs live hardware/account | **Built-in `--mock-printer` &amp; `printrelay-agent conformance` CLI** |
+
+---
+
+## Three Composable Layers
+
+1. **Open Wire &amp; Local IPC Protocol (`spec/`):**
+   Versioned OpenAPI 3.1 + Draft 2020-12 JSON Schemas covering cloud sync (Generic WebSocket, Rails ActionCable, or 45s HTTP polling fallback) AND a loopback-only (`127.0.0.1`) Bearer-authenticated IPC API so **any language** (Ruby, TypeScript, Python, Go, Elixir, PHP, .NET, Tauri, Electron) can call or host it.
+2. **Modular Rust Workspace (`crates/`):**
+   - `printrelay-core` — Pure Rust library with feature flags (`win32`, `cups`, `tcp9100`, `sqlite-queue`, `mock`, `pdfium`, `serial`, `keychain`, `dpapi`).
+   - `printrelay-transport` — Pluggable `ServerClient` &amp; `RealtimeTransport` (Generic WS, ActionCable, HTTP Polling) plus the `ConformanceRunner`.
+   - `printrelay-agent` — Standalone daemon with `clap` CLI (`--json`), loopback `axum` IPC server, and OS service installer (macOS LaunchAgent, Windows Task Scheduler, Linux `systemd --user`).
+3. **Official Rails Engine (`gems/printrelay-rails`) + TypeScript SDK (`sdks/typescript`) + Starters (`templates/`):**
+   - 2-command Rails 7.1+/8.x install with pluggable `tenant_resolver`, SHA-256 tokens, ActionCable `HardwareChannel`, `PrintRelay::Compat::PrintNode`, and optional Hotwire pairing/health views.
+   - `@printrelay/protocol` — Zod v4 schemas, typed `PrintRelayIpcClient`, and origin-gated Electron/Tauri preload bridge helper.
+   - Runnable starters for **Rails 8**, **Node/Express** (conformance-verified), **Python/FastAPI**, and **Desktop Sidecar Shells**.
+
+---
+
+## Quick Start
+
+### 1. Ruby on Rails (2-Command Install)
+
+```bash
+bundle add printrelay-rails
+bin/rails g printrelay:install
+bin/rails db:migrate
+```
+
+```ruby
+# Send a silent PDF or RAW ESC/POS job
+PrintRelay.print(
+  station: station,
+  printer: "EPSON TM-m30III",
+  kind: "raw_base64",
+  title: "Receipt #1042",
+  content: Base64.strict_encode64("\x1B@Thank you!\n\n\x1DV\x00")
+)
+
+# Kick a cash drawer
+PrintRelay.kick_drawer(station: station, printer: "EPSON TM-m30III", pulse: :pin2)
+```
+
+See **[Quick Start: Rails](docs/wiki/Quick-Start-Rails.md)** and **[Migrating from PrintNode](docs/wiki/Migrating-from-PrintNode.md)**.
+
+### 2. Non-Rails Backends (Node, Python, Go, Elixir, PHP)
+
+Implement the 4 core REST endpoints (`/api/hardware/v1/pair`, `/heartbeat`, `/jobs/next`, `/jobs/:id/status`) — plus optional Generic WebSocket push — and validate automatically:
+
+```bash
+cd templates/node-express-backend
+pnpm install && PORT=4310 node server.mjs
+```
+
+```bash
+# In another terminal — verify 100% protocol compatibility:
+printrelay-agent conformance --server http://127.0.0.1:4310 --pairing-code <CODE>
+```
+
+See **[Using from Node, Python &amp; Other Stacks](docs/wiki/Using-from-Node-Python-and-Other-Stacks.md)**.
+
+### 3. Standalone CLI (`--json` &amp; `--mock-printer`)
+
+```bash
+# Discover printers & trays without physical hardware
+printrelay-agent printers --mock-printer --json
+
+# Print a PDF or raw ESC/POS file
+printrelay-agent print --mock-printer --printer "Office Laser" --pdf slip.pdf --bin "Tray 2" --json
+
+# Kick a cash drawer
+printrelay-agent drawer kick --mock-printer --printer "EPSON TM-m30III" --pulse pin2 --json
+
+# Run the background daemon + loopback IPC server
+printrelay-agent serve --mock-printer --data-dir ~/.printrelay
+```
+
+### 4. Embed the Rust Crates Directly
+
+```toml
+[dependencies]
+printrelay-core = { version = "0.1", default-features = false, features = ["cups", "tcp9100", "mock"] }
+printrelay-transport = { version = "0.1", default-features = false, features = ["ws"] }
+```
+
+See **[Embedding the Rust Crates](docs/wiki/Embedding-the-Rust-Crates.md)**.
+
+### 5. Local Loopback IPC (TypeScript / Electron / Tauri)
+
+```ts
+import { PrintRelayIpcClient } from "@printrelay/protocol/ipc";
+import { createOriginGatedBridge } from "@printrelay/protocol/preload";
+
+const ipc = await PrintRelayIpcClient.fromInfoFile("/path/to/ipc.json");
+const printers = await ipc.printers();
+
+// Expose strictly to allowlisted origins in Electron/Tauri preloads:
+const bridge = createOriginGatedBridge({
+  allowedOrigins: ["https://pos.example.com"],
+  currentUrl: () => window.location.href,
+  ipc,
+});
+```
+
+---
+
+## Architecture
+
+<p align="center">
+  <img src="docs/diagrams/architecture.svg" alt="PrintRelay Architecture Diagram" width="100%">
+</p>
+
+Full technical design: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** · Security model: **[docs/wiki/Protocol-and-Security-Model.md](docs/wiki/Protocol-and-Security-Model.md)**.
+
+---
+
+## Documentation &amp; AI Agent Skill
+
+- **[Wiki (`docs/wiki/`)](docs/wiki/Home.md)** — Rails quick start, multi-language guide, Rust embedding, security, printers/peripherals, PrintNode migration, and troubleshooting.
+- **[Guide Hub (`docs/guide/index.html`)](docs/guide/index.html)** — Static GitHub Pages landing page.
+- **[AI Agent Skill (`skills/printrelay/SKILL.md`)](skills/printrelay/SKILL.md)** — Installable skill for Claude Code, Antigravity, Codex, and Cursor with mock smoke-test &amp; diagnostic scripts.
+- **[Roadmap &amp; Good First Issues](docs/ROADMAP.md)** — Contributor ideas for ZPL previewers, IPP Everywhere, Go/Phoenix/Laravel adapters, Prometheus metrics, and Raspberry Pi appliances.
+
+---
+
+## Build &amp; Test From Source
+
+```bash
+# Rust workspace
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+
+# TypeScript SDK (@printrelay/protocol)
+cd sdks/typescript && pnpm install && pnpm build && pnpm typecheck && pnpm test
+
+# Rails Engine (printrelay-rails)
+cd gems/printrelay-rails && bundle install && bundle exec rake test
+```
+
+---
+
+## Contributing, Security &amp; License
+
+- **[CONTRIBUTING.md](CONTRIBUTING.md)** · **[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)** · **[SECURITY.md](SECURITY.md)** · **[CHANGELOG.md](CHANGELOG.md)** · **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)** · **[CITATION.cff](CITATION.cff)**
+- **License:** [MIT](LICENSE)

@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+title: PrintRelay
+message: "If you use PrintRelay in research, engineering documentation, or open-source software, please cite it using this metadata."
+type: software
+authors:
+  - alias: QuintinAdam
+    name: Quintin Adam
+repository-code: "https://github.com/QuintinAdam/printrelay"
+url: "https://github.com/QuintinAdam/printrelay"
+license: MIT
+version: "0.1.0"
+date-released: "2027-01-01"
+keywords:
+  - printing
+  - pos
+  - thermal-printer
+  - esc-pos
+  - zpl
+  - rust
+  - rails
+  - typescript
+  - printnode-alternative
+  - local-first

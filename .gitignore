@@ -1,0 +1,43 @@
+# PrintRelay
+/target/
+**/target/
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+*.tsbuildinfo
+
+# Ruby / Rails
+gems/printrelay-rails/pkg/
+gems/printrelay-rails/*.gem
+gems/printrelay-rails/test/dummy/log/*.log
+gems/printrelay-rails/test/dummy/tmp/
+gems/printrelay-rails/test/dummy/db/*.sqlite3*
+gems/printrelay-rails/test/dummy/storage/
+.bundle/
+vendor/bundle/
+
+# Local data / secrets / env
+.env
+.env.*
+!.env.example
+*.db
+*.db-wal
+*.db-shm
+ipc.json
+station_config.json
+drawer.json
+panics.jsonl
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Build / scratch artifacts
+*.log
+tmp/
+/Users/quintin/Code/printrelay/tmp/

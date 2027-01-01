@@ -1,0 +1,29 @@
+name: SDK / Server Adapter Request
+description: Propose or volunteer an official PrintRelay adapter for another language or framework.
+title: "[SDK]: "
+labels: ["sdk", "enhancement"]
+body:
+  - type: input
+    id: stack
+    attributes:
+      label: Language / Framework
+      placeholder: "e.g., Go (Fiber), Elixir (Phoenix), PHP (Laravel), Python (Django), .NET"
+    validations:
+      required: true
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Adapter Scope
+      multiple: true
+      options:
+        - Server backend (REST + WebSocket)
+        - Server backend (HTTP polling only)
+        - Local IPC client library
+        - Starter template passing `printrelay-agent conformance`
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Implementation Notes & Volunteering
+      description: Are you interested in contributing a PR or starter template?
