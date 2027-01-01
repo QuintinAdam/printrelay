@@ -1,7 +1,9 @@
 //! OS background service helpers: macOS LaunchAgent, Windows Task Scheduler, Linux systemd user unit.
 
 use serde::{Deserialize, Serialize};
-use std::path::{Path, PathBuf};
+use std::path::Path;
+#[cfg(not(windows))]
+use std::path::PathBuf;
 use std::process::Command;
 use thiserror::Error;
 
