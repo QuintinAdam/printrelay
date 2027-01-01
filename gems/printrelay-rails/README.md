@@ -1,6 +1,6 @@
 # printrelay-rails
 
-Drop-in Rails Engine implementing the **PrintRelay Hardware Protocol v1** (`/api/hardware/v1/*`), ActionCable push channel (`PrintRelay::HardwareChannel`), pairing codes, SQLite/PostgreSQL-safe atomic job claiming, diagnostics, crash reporting, a PrintNode migration adapter, and an optional ERB Admin UI.
+Drop-in Rails Engine implementing the **PrintRelay Hardware Protocol v1** (`/api/hardware/v1/*`), ActionCable push channel (`PrintRelay::HardwareChannel`), pairing codes, SQLite/PostgreSQL-safe atomic job claiming, diagnostics, crash reporting, a cloud-print migration adapter, and an optional ERB Admin UI.
 
 ## Installation
 
@@ -66,10 +66,10 @@ If your agent subscribes using the protocol identifier `{"channel":"HardwareChan
 class HardwareChannel < PrintRelay::HardwareChannel; end
 ```
 
-## PrintNode Compatibility Adapter
+## Cloud-Print Compatibility Adapter
 
 ```ruby
-client = PrintRelay::Compat::PrintNode.new(default_station: station)
+client = PrintRelay::Compat::CloudPrintAdapter.new(default_station: station)
 client.computers
 client.printers(station: station)
 client.create_printjob(

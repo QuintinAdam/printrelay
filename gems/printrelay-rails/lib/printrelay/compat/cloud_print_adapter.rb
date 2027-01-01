@@ -2,9 +2,9 @@
 
 module PrintRelay
   module Compat
-    # Drop-in migration adapter mirroring common PrintNode client calls
+    # Drop-in migration adapter exposing common cloud-print client calls
     # (`create_printjob`, `printers`, `computers`) on top of PrintRelay.
-    class PrintNode
+    class CloudPrintAdapter
       CONTENT_TYPE_MAP = {
         "pdf_uri" => "pdf_uri",
         "pdf_base64" => "pdf_base64",
@@ -15,7 +15,7 @@ module PrintRelay
         @default_station = default_station
       end
 
-      # Creates and dispatches a PrintRelay::PrintJob from a PrintNode-shaped hash.
+      # Creates and dispatches a PrintRelay::PrintJob from a cloud-print job hash.
       #
       # Supported keys (symbol or string):
       #   :printerId / :printer (station printer name or "station_id::printer_name")
@@ -31,12 +31,12 @@ module PrintRelay
         extra_opts = stringify_keys(options)
 
         station, printer_name = resolve_target(attrs)
-        raise ArgumentError, "No PrintRelay station found for PrintNode job" unless station
+        raise ArgumentError, "No PrintRelay station found for print job" unless station
         raise ArgumentError, "printer cannot be blank" if printer_name.to_s.strip.empty?
 
         raw_kind = (attrs["contentType"] || attrs["kind"] || "pdf_uri").to_s
         kind = CONTENT_TYPE_MAP.fetch(raw_kind) do
-          raise ArgumentError, "Unsupported PrintNode contentType: #{raw_kind.inspect}"
+          raise ArgumentError, "Unsupported contentType: #{raw_kind.inspect}"
         end
 
         raw_options = stringify_keys(attrs["options"]).merge(extra_opts)
@@ -60,7 +60,7 @@ module PrintRelay
         )
       end
 
-      # Returns discovered printers in a PrintNode-compatible array of hashes.
+      # Returns discovered printers in a standard cloud-print array of hashes.
       def printers(station: nil)
         scope = station ? [station] : PrintRelay::Station.active.ordered
         scope.flat_map do |st|
@@ -85,7 +85,7 @@ module PrintRelay
         end
       end
 
-      # Returns paired stations in a PrintNode-compatible array of computer hashes.
+      # Returns paired stations in a standard cloud-print array of computer hashes.
       def computers(account_id: nil)
         scope = PrintRelay::Station.active.ordered
         scope = scope.where(account_id: account_id.to_s) if account_id.present?

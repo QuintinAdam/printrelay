@@ -8,7 +8,7 @@ require "printrelay/version"
 require "printrelay/configuration"
 require "printrelay/engine"
 require "printrelay/cable_auth"
-require "printrelay/compat/print_node"
+require "printrelay/compat/cloud_print_adapter"
 
 module PrintRelay
   DRAWER_PULSES = {

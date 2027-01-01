@@ -2,10 +2,10 @@
 
 require "test_helper"
 
-class PrintNodeCompatTest < ActiveSupport::TestCase
-  test "lists computers and printers in PrintNode format" do
+class CloudPrintAdapterTest < ActiveSupport::TestCase
+  test "lists computers and printers in cloud-print format" do
     station, = create_station_with_token
-    compat = PrintRelay::Compat::PrintNode.new(default_station: station)
+    compat = PrintRelay::Compat::CloudPrintAdapter.new(default_station: station)
 
     computers = compat.computers(account_id: "acct-1")
     assert_equal 1, computers.size
@@ -18,9 +18,9 @@ class PrintNodeCompatTest < ActiveSupport::TestCase
     assert_equal ["Auto", "Tray 1", "Tray 2"], printers.first["capabilities"]["bins"]
   end
 
-  test "create_printjob maps PrintNode options onto PrintRelay job" do
+  test "create_printjob maps cloud-print options onto PrintRelay job" do
     station, = create_station_with_token
-    compat = PrintRelay::Compat::PrintNode.new
+    compat = PrintRelay::Compat::CloudPrintAdapter.new
 
     job = compat.create_printjob(
       {

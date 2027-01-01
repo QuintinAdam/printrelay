@@ -74,7 +74,7 @@ flowchart LR
 
 ## 3. Official Rails Engine & Multi-Language Ecosystem
 
-- `gems/printrelay-rails` — Mountable isolated Rails 7.1+/8.x engine providing migrations, models (`Station`, `StationPrinter`, `PairingCode`, `PrintJob`, `DiagnosticReport`, `CrashReport`), `/api/hardware/v1/*` controllers, `HardwareChannel`, pluggable `tenant_resolver` and lifecycle hooks, `PrintRelay::Compat::PrintNode` migration adapter, and optional Hotwire pairing/status views.
+- `gems/printrelay-rails` — Mountable isolated Rails 7.1+/8.x engine providing migrations, models (`Station`, `StationPrinter`, `PairingCode`, `PrintJob`, `DiagnosticReport`, `CrashReport`), `/api/hardware/v1/*` controllers, `HardwareChannel`, pluggable `tenant_resolver` and lifecycle hooks, `PrintRelay::Compat::CloudPrintAdapter` migration adapter, and optional Hotwire pairing/status views.
 - `sdks/typescript` (`@printrelay/protocol`) — Zod v4 runtime schemas, typed `PrintRelayIpcClient`, and origin-gated Electron/Tauri preload bridge helper.
 - `templates/` — Minimal runnable starters for Rails 8, Node/Express (passing full conformance), Python/FastAPI, and desktop sidecar shells.
 

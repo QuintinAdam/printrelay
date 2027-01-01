@@ -39,7 +39,7 @@ jobs:
           cp -r docs/diagrams _site/docs/
           cp -r docs/screenshots _site/docs/
           cp -r docs/promo _site/docs/
-          cp docs/logo.png docs/hero-banner.png docs/og-card.png _site/docs/ 2>/dev/null || true
+          cp docs/logo.png docs/hero-banner.png docs/og-card.png docs/favicon.ico _site/docs/ 2>/dev/null || true
           cp -r spec/* _site/spec/
 
       - name: Upload Pages artifact

@@ -9,7 +9,7 @@ Gem::Specification.new do |spec|
   spec.summary = "Drop-in Rails Engine for PrintRelay silent local printing and hardware telemetry."
   spec.description = "Implements the PrintRelay Hardware Protocol v1 (/api/hardware/v1/*), ActionCable push channel, " \
                      "pairing codes, SQLite/PostgreSQL-safe atomic job claiming, diagnostics, crash reporting, " \
-                     "a PrintNode migration adapter, and an optional Hotwire/ERB admin UI."
+                     "a cloud-print migration adapter, and an optional Hotwire/ERB admin UI."
   spec.homepage = "https://github.com/QuintinAdam/printrelay"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 3.2"

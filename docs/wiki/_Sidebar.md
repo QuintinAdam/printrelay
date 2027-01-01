@@ -6,7 +6,7 @@
 - [Embedding the Rust Crates](Embedding-the-Rust-Crates)
 - [Protocol & Security Model](Protocol-and-Security-Model)
 - [Printers & Peripherals](Printers-Thermal-ZPL-and-Peripherals)
-- [Migrating from PrintNode](Migrating-from-PrintNode)
+- [Migrating from Cloud Print Services](Migrating-from-Cloud-Print-Services)
 - [Troubleshooting & Mock Testing](Troubleshooting-and-Mock-Testing)
 
 ---

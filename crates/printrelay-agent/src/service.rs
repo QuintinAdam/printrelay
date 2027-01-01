@@ -135,6 +135,7 @@ pub fn build_windows_task_args(exe_path: &Path, data_dir: &Path) -> Vec<String> 
     ]
 }
 
+#[cfg(not(windows))]
 fn home_dir() -> Result<PathBuf, ServiceError> {
     std::env::var_os("HOME")
         .map(PathBuf::from)

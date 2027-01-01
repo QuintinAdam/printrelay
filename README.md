@@ -5,7 +5,7 @@
 <h1 align="center">PrintRelay</h1>
 
 <p align="center">
-  <strong><em>Drop-in, self-hosted, open-source PrintNode alternative — built in Rust, Rails, and TypeScript.</em></strong>
+  <strong><em>Self-hosted, open-source local printing &amp; POS hardware bridge — built in Rust, Rails, and TypeScript.</em></strong>
 </p>
 
 <p align="center">
@@ -70,11 +70,11 @@
 
 ---
 
-## Why Replace PrintNode with PrintRelay?
+## Why Self-Host PrintRelay?
 
 Web apps (POS, e-commerce, restaurants, florists, bakeries, warehouses, clinics, fulfillment) need silent local printing without browser print dialogs or compounding per-station monthly fees.
 
-| Capability | PrintNode | PrintRelay |
+| Capability | Hosted Per-Station Cloud Print | PrintRelay |
 | --- | --- | --- |
 | **Licensing &amp; Cost** | Per-station monthly SaaS fee | **MIT License — Free &amp; self-hosted** |
 | **Wire Protocol** | Closed proprietary | **Open v1 spec (`spec/openapi.yaml` + JSON Schemas)** |
@@ -96,7 +96,7 @@ Web apps (POS, e-commerce, restaurants, florists, bakeries, warehouses, clinics,
    - `printrelay-transport` — Pluggable `ServerClient` &amp; `RealtimeTransport` (Generic WS, ActionCable, HTTP Polling) plus the `ConformanceRunner`.
    - `printrelay-agent` — Standalone daemon with `clap` CLI (`--json`), loopback `axum` IPC server, and OS service installer (macOS LaunchAgent, Windows Task Scheduler, Linux `systemd --user`).
 3. **Official Rails Engine (`gems/printrelay-rails`) + TypeScript SDK (`sdks/typescript`) + Starters (`templates/`):**
-   - 2-command Rails 7.1+/8.x install with pluggable `tenant_resolver`, SHA-256 tokens, ActionCable `HardwareChannel`, `PrintRelay::Compat::PrintNode`, and optional Hotwire pairing/health views.
+   - 2-command Rails 7.1+/8.x install with pluggable `tenant_resolver`, SHA-256 tokens, ActionCable `HardwareChannel`, `PrintRelay::Compat::CloudPrintAdapter`, and optional Hotwire pairing/health views.
    - `@printrelay/protocol` — Zod v4 schemas, typed `PrintRelayIpcClient`, and origin-gated Electron/Tauri preload bridge helper.
    - Runnable starters for **Rails 8**, **Node/Express** (conformance-verified), **Python/FastAPI**, and **Desktop Sidecar Shells**.
 
@@ -126,7 +126,7 @@ PrintRelay.print(
 PrintRelay.kick_drawer(station: station, printer: "EPSON TM-m30III", pulse: :pin2)
 ```
 
-See **[Quick Start: Rails](docs/wiki/Quick-Start-Rails.md)** and **[Migrating from PrintNode](docs/wiki/Migrating-from-PrintNode.md)**.
+See **[Quick Start: Rails](docs/wiki/Quick-Start-Rails.md)** and **[Migrating from Cloud Print Services](docs/wiki/Migrating-from-Cloud-Print-Services.md)**.
 
 ### 2. Non-Rails Backends (Node, Python, Go, Elixir, PHP)
 
@@ -201,7 +201,7 @@ Full technical design: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** · Secur
 
 ## Documentation &amp; AI Agent Skill
 
-- **[Wiki (`docs/wiki/`)](docs/wiki/Home.md)** — Rails quick start, multi-language guide, Rust embedding, security, printers/peripherals, PrintNode migration, and troubleshooting.
+- **[Wiki (`docs/wiki/`)](docs/wiki/Home.md)** — Rails quick start, multi-language guide, Rust embedding, security, printers/peripherals, migration adapter, and troubleshooting.
 - **[Guide Hub (`docs/guide/index.html`)](docs/guide/index.html)** — Static GitHub Pages landing page.
 - **[AI Agent Skill (`skills/printrelay/SKILL.md`)](skills/printrelay/SKILL.md)** — Installable skill for Claude Code, Antigravity, Codex, and Cursor with mock smoke-test &amp; diagnostic scripts.
 - **[Roadmap &amp; Good First Issues](docs/ROADMAP.md)** — Contributor ideas for ZPL previewers, IPP Everywhere, Go/Phoenix/Laravel adapters, Prometheus metrics, and Raspberry Pi appliances.

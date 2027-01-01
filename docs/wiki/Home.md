@@ -1,6 +1,6 @@
 # PrintRelay Wiki
 
-Welcome to the **PrintRelay** documentation wiki — your guide to deploying a self-hosted, open-source PrintNode alternative using our modular Rust hardware sidecar, official Rails Engine, TypeScript SDK, and open wire protocol.
+Welcome to the **PrintRelay** documentation wiki — your guide to deploying a self-hosted, open-source local printing and POS hardware bridge using our modular Rust sidecar, official Rails Engine, TypeScript SDK, and open wire protocol.
 
 ## Quick Navigation
 
@@ -9,7 +9,7 @@ Welcome to the **PrintRelay** documentation wiki — your guide to deploying a s
 - **[Embedding the Rust Crates](Embedding-the-Rust-Crates)** — Use `printrelay-core` and `printrelay-transport` directly in Tauri, Dioxus, or custom daemons
 - **[Protocol & Security Model](Protocol-and-Security-Model)** — Pairing codes, SHA-256 tokens, DPAPI/Keychain, SSRF rules, and origin gating
 - **[Printers, Thermal, ZPL & Peripherals](Printers-Thermal-ZPL-and-Peripherals)** — Win32, macOS/Linux CUPS, TCP 9100, ESC/POS status, cash drawers, and serial devices
-- **[Migrating from PrintNode](Migrating-from-PrintNode)** — Side-by-side comparison and drop-in `PrintRelay::Compat::PrintNode` adapter
+- **[Migrating from Cloud Print Services](Migrating-from-Cloud-Print-Services)** — Side-by-side comparison and drop-in `PrintRelay::Compat::CloudPrintAdapter`
 - **[Troubleshooting & Mock Testing](Troubleshooting-and-Mock-Testing)** — Hardware-free CI testing with `--mock-printer`, diagnostic bundles, and common fixes
 
 ## Repository Resources

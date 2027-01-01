@@ -162,7 +162,7 @@ jobs:
       - name: Verify clean-room boundaries
         run: |
           set -euo pipefail
-          if git grep -iE 'flourish|ff-agent|ffst_|ffhc_|s\.ff\.florist|larkspur|StoreElevator|abetterflorist' -- ':!.github/workflows/ci.yml'; then
+          if git grep -iE 'flourish|ff-agent|ffst_|ffhc_|s\.ff\.florist|larkspur|StoreElevator|abetterflorist|printnode|print_node' -- ':!.github/workflows/ci.yml'; then
             echo "::error::Clean-room violation detected."
             exit 1
           fi

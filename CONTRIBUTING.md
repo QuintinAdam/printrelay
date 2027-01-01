@@ -1,6 +1,6 @@
 # Contributing to PrintRelay
 
-Thank you for helping build an open, reliable, self-hosted alternative to PrintNode!
+Thank you for helping build an open, reliable, self-hosted local printing and POS hardware bridge!
 
 ## Repository Layout
 
